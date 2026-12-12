@@ -2,45 +2,45 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Yu-ki (Snowflake)</title>
-<script src="https://aframe.io/releases/1.7.1/aframe.min.js"></script>
+<title>Yu-ki Snowflake</title>
+<script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 
 <script>
-AFRAME.registerComponent('snowflake-change', {
+AFRAME.registerComponent('morph', {
   init: function () {
 
-    const colors = [
-      '#ffffff',
-      '#b8e1ff',
-      '#d8f3ff',
-      '#c7ceea',
-      '#f0f8ff'
-    ];
+    this.state = 0;
 
     this.el.addEventListener('click', () => {
 
-      const scale =
-        0.6 + Math.random() * 1.8;
+      this.state++;
 
-      const rot =
-        Math.random() * 360;
+      const scales = [
+        '1 1 1',
+        '1.5 1.5 1.5',
+        '0.8 2 0.8',
+        '2 0.8 2'
+      ];
 
-      const color =
-        colors[Math.floor(Math.random()*colors.length)];
+      const colors = [
+        '#ffffff',
+        '#99ddff',
+        '#88ffff',
+        '#ccccff'
+      ];
+
+      const index =
+        this.state % scales.length;
 
       this.el.setAttribute(
         'scale',
-        `${scale} ${scale} ${scale}`
-      );
-
-      this.el.setAttribute(
-        'rotation',
-        `0 ${rot} 0`
+        scales[index]
       );
 
       this.el.setAttribute(
         'material',
-        `color:${color}`
+        'color',
+        colors[index]
       );
     });
   }
@@ -50,33 +50,32 @@ AFRAME.registerComponent('snowflake-change', {
 
 <body>
 
-<a-scene background="color:#08121f">
+<a-scene background="color:#001122">
 
-<a-camera position="0 1.6 4">
-<a-cursor color="#FFFFFF"></a-cursor>
+<a-camera position="0 0 5">
+<a-cursor></a-cursor>
 </a-camera>
 
-<a-light type="ambient" intensity="1.2"></a-light>
-<a-light type="directional"
-         position="1 3 2"
-         intensity="0.8">
-</a-light>
+<a-light type="ambient" intensity="1"></a-light>
 
-<a-entity
- position="0 1.5 -3"
- snowflake-change
- animation="property: rotation;
-            to: 0 360 0;
-            loop: true;
-            dur: 15000">
+<a-box
+ id="snowflake"
+ morph
+ position="0 1 -3"
+ color="white"
+ width="1"
+ height="1"
+ depth="0.1"
+ animation="property: rotation; to: 0 360 0; loop: true; dur: 10000">
+</a-box>
 
-  <a-cylinder
-   radius="0.02"
-   height="2"
-   color="#ffffff">
-  </a-cylinder>
+<a-text
+ value="Tap the object"
+ align="center"
+ position="0 -0.5 -3">
+</a-text>
 
-  <a-cylinder
-   radius="0.02"
-   height="2"
-   rotation="0 0 
+</a-scene>
+
+</body>
+</html>
