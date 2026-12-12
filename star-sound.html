@@ -16,32 +16,76 @@ html,body{
   overflow:hidden;
   background:white;
 }
+
 canvas{
   display:block;
 }
+
+#audioBtn{
+  position:absolute;
+  top:16px;
+  left:16px;
+
+  z-index:1000;
+
+  padding:10px 14px;
+
+  border:1px solid #000;
+  border-radius:8px;
+
+  background:white;
+
+  font-size:14px;
+
+  cursor:pointer;
+}
 </style>
 </head>
+
 <body>
+
+<button id="audioBtn">🎤 ON</button>
 
 <script>
 
-let mic;
+let mic = null;
 let vol = 0;
 let audioStarted = false;
+
 let stars = [];
+let audioBtn;
 
 function setup(){
 
-  createCanvas(windowWidth, windowHeight);
+  createCanvas(
+    windowWidth,
+    windowHeight
+  );
+
+  audioBtn =
+    document.getElementById(
+      "audioBtn"
+    );
+
+  audioBtn.addEventListener(
+    "click",
+    toggleAudio
+  );
 
   for(let i=0;i<30;i++){
 
     stars.push({
+
       x: random(width),
+
       y: random(height),
+
       size: random(8,20),
+
       response: random(0.5,2),
+
       rot: random(TWO_PI)
+
     });
 
   }
@@ -61,7 +105,12 @@ function draw(){
 
   }else{
 
-    vol = lerp(vol,0,0.1);
+    vol = lerp(
+      vol,
+      0,
+      0.1
+    );
+
   }
 
   // 小さい黒い星
@@ -70,24 +119,28 @@ function draw(){
 
     push();
 
-    translate(s.x,s.y);
+    translate(
+      s.x,
+      s.y
+    );
 
     rotate(
       s.rot +
-      frameCount*0.001
+      frameCount * 0.001
     );
 
     let size =
       s.size *
-      (1 + vol*50*s.response);
+      (1 + vol * 50 * s.response);
 
     fill(0);
+
     noStroke();
 
     drawStar(
       0,
       0,
-      size*0.45,
+      size * 0.45,
       size
     );
 
@@ -98,7 +151,7 @@ function draw(){
 
   let big =
     120 +
-    vol*5000;
+    vol * 5000;
 
   push();
 
@@ -108,16 +161,26 @@ function draw(){
   );
 
   rotate(
-    frameCount*0.002
+    frameCount * 0.002
   );
 
-  for(let r = big; r > 0; r -= 12){
+  for(
+    let r = big;
+    r > 0;
+    r -= 12
+  ){
 
     fill(
       20,
       60,
       200,
-      map(r,big,0,10,220)
+      map(
+        r,
+        big,
+        0,
+        10,
+        220
+      )
     );
 
     noStroke();
@@ -125,77 +188,109 @@ function draw(){
     drawStar(
       0,
       0,
-      r*0.45,
+      r * 0.45,
       r
     );
   }
 
   pop();
 
-  // 案内
+  // 案内表示
 
   if(!audioStarted){
 
     fill(80);
 
-    textAlign(CENTER,CENTER);
+    textAlign(
+      CENTER,
+      CENTER
+    );
 
     textSize(22);
 
     text(
-      "画面をタップして\nマイクを有効にしてください",
+      "左上の🎤 ONを押して\nマイクを有効にしてください",
       width/2,
       height*0.82
     );
   }
 }
 
-function drawStar(x,y,r1,r2){
+function drawStar(
+  x,
+  y,
+  innerRadius,
+  outerRadius
+){
 
   beginShape();
 
-  for(let i=0;i<10;i++){
+  for(
+    let i=0;
+    i<10;
+    i++
+  ){
 
     let angle =
-      TWO_PI*i/10 - HALF_PI;
+      TWO_PI*i/10
+      - HALF_PI;
 
     let radius =
       i % 2 === 0
-      ? r2
-      : r1;
+      ? outerRadius
+      : innerRadius;
 
     vertex(
-      x + cos(angle)*radius,
-      y + sin(angle)*radius
+
+      x +
+      cos(angle)*radius,
+
+      y +
+      sin(angle)*radius
+
     );
   }
 
   endShape(CLOSE);
 }
 
-async function startAudio(){
+async function toggleAudio(){
 
-  if(audioStarted) return;
+  if(audioStarted){
+
+    mic.stop();
+
+    audioStarted =
+      false;
+
+    vol = 0;
+
+    audioBtn.textContent =
+      "🎤 ON";
+
+    return;
+  }
 
   await userStartAudio();
 
-  mic = new p5.AudioIn();
+  mic =
+    new p5.AudioIn();
 
   mic.start();
 
-  audioStarted = true;
-}
+  audioStarted =
+    true;
 
-function touchStarted(){
-  startAudio();
-}
-
-function mousePressed(){
-  startAudio();
+  audioBtn.textContent =
+    "🎤 OFF";
 }
 
 function windowResized(){
-  resizeCanvas(windowWidth,windowHeight);
+
+  resizeCanvas(
+    windowWidth,
+    windowHeight
+  );
 }
 
 </script>
