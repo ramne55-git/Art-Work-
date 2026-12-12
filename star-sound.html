@@ -11,7 +11,10 @@
 html,body{
 margin:0;
 overflow:hidden;
-background:#fff;
+background:white;
+}
+canvas{
+display:block;
 }
 </style>
 </head>
@@ -31,12 +34,16 @@ colorMode(HSB,360,100,100,255);
 mic=new p5.AudioIn();
 
 for(let i=0;i<30;i++){
+
 stars.push({
 x:random(width),
 y:random(height),
-s:random(8,25),
-r:random(PI*2)
+size:random(8,20),
+rot:random(TWO_PI),
+speed:random(-0.01,0.01),
+response:random(0.5,2)
 });
+
 }
 }
 
@@ -44,60 +51,103 @@ function draw(){
 
 background(255);
 
-vol=lerp(vol,mic.getLevel(),0.08);
+let target=0;
+
+if(mic){
+target=mic.getLevel();
+}
+
+vol=lerp(vol,target,0.08);
 
 for(let s of stars){
 
 push();
-translate(s.x,s.y);
-rotate(s.r);
 
-let m=1+vol*12;
+translate(s.x,s.y);
+
+rotate(
+s.rot+
+frameCount*s.speed
+);
+
+let scaleSize=
+1+
+vol*50*s.response;
 
 fill(0);
 noStroke();
 
-star(0,0,s.s*0.4*m,s.s*m);
+sparkle(
+0,
+0,
+s.size*scaleSize
+);
 
 pop();
 }
 
-let big=100+vol*1200;
-
-let hue=map(vol,0,0.2,210,130);
+let big=
+80+
+vol*3500;
 
 push();
 
-translate(width/2,height/2);
+translate(
+width/2,
+height/2
+);
 
-for(let r=big;r>0;r-=4){
+rotate(
+frameCount*0.004
+);
 
-fill(hue,70,100,map(r,big,0,20,220));
+for(let r=big;r>0;r-=8){
+
+fill(
+210,
+80,
+100,
+map(r,big,0,10,255)
+);
+
 noStroke();
 
-star(0,0,r*0.4,r);
+sparkle(
+0,
+0,
+r
+);
 }
 
 pop();
+
 }
 
-function star(x,y,r1,r2){
+function sparkle(x,y,s){
 
 beginShape();
 
-for(let a=0;a<TWO_PI;a+=PI/5){
+vertex(x,y-s);
+vertex(x+s*0.18,y-s*0.18);
 
-vertex(x+cos(a)*r2,y+sin(a)*r2);
-vertex(x+cos(a+PI/10)*r1,y+sin(a+PI/10)*r1);
+vertex(x+s,y);
+vertex(x+s*0.18,y+s*0.18);
 
-}
+vertex(x,y+s);
+vertex(x-s*0.18,y+s*0.18);
+
+vertex(x-s,y);
+vertex(x-s*0.18,y-s*0.18);
 
 endShape(CLOSE);
+
 }
 
 function startAudio(){
+
 userStartAudio();
 mic.start();
+
 }
 
 function touchStarted(){
@@ -109,7 +159,12 @@ startAudio();
 }
 
 function windowResized(){
-resizeCanvas(windowWidth,windowHeight);
+
+resizeCanvas(
+windowWidth,
+windowHeight
+);
+
 }
 
 </script>
