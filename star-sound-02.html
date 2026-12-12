@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Sound Stars</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/addons/p5.sound.min.js"></script>
+
+<style>
+
+html,body{
+  margin:0;
+  padding:0;
+  overflow:hidden;
+  background:white;
+}
+
+canvas{
+  display:block;
+}
+
+#audioBtn{
+  position:absolute;
+  top:20px;
+  left:20px;
+
+  width:58px;
+  height:58px;
+
+  border:none;
+  border-radius:50%;
+
+  background:#999;
+
+  color:white;
+
+  font-size:34px;
+  font-weight:bold;
+
+  cursor:pointer;
+
+  z-index:1000;
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  box-shadow:
+    0 0 12px rgba(0,0,0,.15);
+
+  transition:all .3s ease;
+}
+
+#audioBtn:hover{
+  transform:scale(1.05);
+}
+
+</style>
+</head>
+<body>
+
+<button id="audioBtn">☆</button>
+
+<script>
+
+let mic;
+let vol = 0;
+let audioStarted = false;
+let stars = [];
+let audioBtn;
+
+function setup(){
+
+  createCanvas(
+    windowWidth,
+    windowHeight
+  );
+
+  audioBtn =
+    document.getElementById(
+      "audioBtn"
+    );
+
+  audioBtn.addEventListener(
+    "click",
+    toggleAudio
+  );
+
+  for(let i=0;i<30;i++){
+
+    stars.push({
+
+      x: random(width),
+      y: random(height),
+
+      size: random(8,20),
+
+      response:
+        random(0.5,2),
+
+      rot:
+        random(TWO_PI),
+
+      speed:
+        random(
+          -0.01,
+           0.01
+        )
+
+    });
+
+  }
+}
+
+function draw(){
+
+  background(255);
+
+  if(audioStarted && mic){
+
+    vol = lerp(
+      vol,
+      mic.getLevel(),
+      0.08
+    );
+
+  }else{
+
+    vol = lerp(
+      vol,
+      0,
+      0.1
+    );
+  }
+
+  // 小さな黒い星
+
+  for(let s of stars){
+
+    push();
+
+    translate(
+      s.x,
+      s.y
+    );
+
+    rotate(
+      s.rot +
+      frameCount *
+      s.speed
+    );
+
+    let size =
+      s.size *
+      (
+        1 +
+        vol *
+        50 *
+        s.response
+      );
+
+    fill(0);
+    noStroke();
+
+    drawStar(
+      0,
+      0,
+      size * 0.45,
+      size
+    );
+
+    pop();
+  }
+
+  // 中央の青い星
+
+  let big =
+    120 +
+    vol * 5000;
+
+  push();
+
+  translate(
+    width/2,
+    height/2
+  );
+
+  rotate(
+    frameCount *
+    0.002
+  );
+
+  for(
+    let r = big;
+    r > 0;
+    r -= 12
+  ){
+
+    fill(
+      20,
+      60,
+      200,
+      map(
+        r,
+        big,
+        0,
+        10,
+        220
+      )
+    );
+
+    noStroke();
+
+    drawStar(
+      0,
+      0,
+      r*0.45,
+      r
+    );
+  }
+
+  pop();
+
+  // 案内
+
+  if(!audioStarted){
+
+    fill(80);
+
+    textAlign(
+      CENTER,
+      CENTER
+    );
+
+    textSize(22);
+
+    text(
+      "左上の☆を押して\nマイクを有効にしてください",
+      width/2,
+      height*0.82
+    );
+  }
+}
+
+function drawStar(
+  x,
+  y,
+  innerRadius,
+  outerRadius
+){
+
+  beginShape();
+
+  for(
+    let i=0;
+    i<10;
+    i++
+  ){
+
+    let angle =
+      TWO_PI*i/10
+      - HALF_PI;
+
+    let radius =
+      i % 2 === 0
+      ? outerRadius
+      : innerRadius;
+
+    vertex(
+      x +
+      cos(angle) *
+      radius,
+
+      y +
+      sin(angle) *
+      radius
+    );
+  }
+
+  endShape(CLOSE);
+}
+
+async function toggleAudio(){
+
+  if(audioStarted){
+
+    mic.stop();
+
+    audioStarted =
+      false;
+
+    vol = 0;
+
+    audioBtn.innerHTML =
+      "☆";
+
+    audioBtn.style.background =
+      "#999999";
+
+    return;
+  }
+
+  await userStartAudio();
+
+  mic =
+    new p5.AudioIn();
+
+  mic.start();
+
+  audioStarted =
+    true;
+
+  audioBtn.innerHTML =
+    "★";
+
+  audioBtn.style.background =
+    "#003cb3";
+}
+
+function windowResized(){
+
+  resizeCanvas(
+    windowWidth,
+    windowHeight
+  );
+}
+
+</script>
+
+</body>
+</html>
