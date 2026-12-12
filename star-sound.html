@@ -10,14 +10,15 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/addons/p5.sound.min.js"></script>
 
 <style>
-html,body{
-margin:0;
-padding:0;
-overflow:hidden;
-background:white;
+html, body{
+  margin:0;
+  padding:0;
+  overflow:hidden;
+  background:white;
 }
+
 canvas{
-display:block;
+  display:block;
 }
 </style>
 </head>
@@ -29,21 +30,22 @@ display:block;
 let mic;
 let vol = 0;
 let stars = [];
+let audioStarted = false;
 
 function setup(){
 
-  createCanvas(windowWidth,windowHeight);
+  createCanvas(windowWidth, windowHeight);
 
   mic = new p5.AudioIn();
 
-  for(let i=0;i<30;i++){
+  for(let i=0; i<30; i++){
 
     stars.push({
-      x:random(width),
-      y:random(height),
-      size:random(8,20),
-      response:random(0.5,2),
-      rot:random(TWO_PI)
+      x: random(width),
+      y: random(height),
+      size: random(8,20),
+      response: random(0.5,2),
+      rot: random(TWO_PI)
     });
 
   }
@@ -53,18 +55,16 @@ function draw(){
 
   background(255);
 
-  vol = lerp(
-    vol,
-    mic.getLevel(),
-    0.08
-  );
+  if(audioStarted){
+    vol = lerp(vol, mic.getLevel(), 0.08);
+  }
 
   // 小さい黒い星
   for(let s of stars){
 
     push();
 
-    translate(s.x,s.y);
+    translate(s.x, s.y);
     rotate(s.rot);
 
     let size =
@@ -118,6 +118,31 @@ function draw(){
   }
 
   pop();
+
+  // 案内表示
+  if(!audioStarted){
+
+    fill(100);
+    textAlign(CENTER, CENTER);
+
+    textSize(24);
+
+    text(
+      "画面をタップして\nマイクを許可してください",
+      width/2,
+      height - 120
+    );
+
+    textSize(16);
+
+    fill(150);
+
+    text(
+      "Tap the screen and allow microphone access",
+      width/2,
+      height - 50
+    );
+  }
 }
 
 function drawStar(
@@ -129,7 +154,7 @@ function drawStar(
 
   beginShape();
 
-  for(let i=0;i<10;i++){
+  for(let i=0; i<10; i++){
 
     let angle =
       TWO_PI * i / 10 - HALF_PI;
@@ -153,6 +178,8 @@ function startAudio(){
   userStartAudio();
 
   mic.start();
+
+  audioStarted = true;
 }
 
 function touchStarted(){
