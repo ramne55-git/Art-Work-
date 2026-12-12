@@ -22,31 +22,36 @@ canvas{
   display:block;
 }
 
-#audioBtn{
+#control{
   position:absolute;
   top:20px;
   left:20px;
 
+  display:flex;
+  align-items:center;
+  gap:12px;
+
+  z-index:1000;
+}
+
+#audioBtn{
   width:58px;
   height:58px;
 
   border:none;
   border-radius:50%;
 
-  background:#999;
-
+  background:#999999;
   color:white;
 
   font-size:34px;
   font-weight:bold;
 
-  cursor:pointer;
-
-  z-index:1000;
-
   display:flex;
   align-items:center;
   justify-content:center;
+
+  cursor:pointer;
 
   box-shadow:
     0 0 12px rgba(0,0,0,.15);
@@ -58,19 +63,47 @@ canvas{
   transform:scale(1.05);
 }
 
+#audioLabel{
+
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+
+  font-size:14px;
+
+  letter-spacing:.08em;
+
+  color:#999999;
+
+  user-select:none;
+}
+
 </style>
 </head>
+
 <body>
 
-<button id="audioBtn">☆</button>
+<div id="control">
+
+  <button id="audioBtn">☆</button>
+
+  <span id="audioLabel">
+    Sound OFF
+  </span>
+
+</div>
 
 <script>
 
 let mic;
 let vol = 0;
 let audioStarted = false;
+
 let stars = [];
+
 let audioBtn;
+let audioLabel;
 
 function setup(){
 
@@ -84,6 +117,11 @@ function setup(){
       "audioBtn"
     );
 
+  audioLabel =
+    document.getElementById(
+      "audioLabel"
+    );
+
   audioBtn.addEventListener(
     "click",
     toggleAudio
@@ -94,6 +132,7 @@ function setup(){
     stars.push({
 
       x: random(width),
+
       y: random(height),
 
       size: random(8,20),
@@ -107,7 +146,7 @@ function setup(){
       speed:
         random(
           -0.01,
-           0.01
+          0.01
         )
 
     });
@@ -175,7 +214,7 @@ function draw(){
     pop();
   }
 
-  // 中央の青い星
+  // 中央の青い発光星
 
   let big =
     120 +
@@ -217,7 +256,7 @@ function draw(){
     drawStar(
       0,
       0,
-      r*0.45,
+      r * 0.45,
       r
     );
   }
@@ -265,18 +304,13 @@ function drawStar(
       - HALF_PI;
 
     let radius =
-      i % 2 === 0
+      i%2===0
       ? outerRadius
       : innerRadius;
 
     vertex(
-      x +
-      cos(angle) *
-      radius,
-
-      y +
-      sin(angle) *
-      radius
+      x + cos(angle)*radius,
+      y + sin(angle)*radius
     );
   }
 
@@ -289,8 +323,7 @@ async function toggleAudio(){
 
     mic.stop();
 
-    audioStarted =
-      false;
+    audioStarted = false;
 
     vol = 0;
 
@@ -300,23 +333,33 @@ async function toggleAudio(){
     audioBtn.style.background =
       "#999999";
 
+    audioLabel.textContent =
+      "Sound OFF";
+
+    audioLabel.style.color =
+      "#999999";
+
     return;
   }
 
   await userStartAudio();
 
-  mic =
-    new p5.AudioIn();
+  mic = new p5.AudioIn();
 
   mic.start();
 
-  audioStarted =
-    true;
+  audioStarted = true;
 
   audioBtn.innerHTML =
     "★";
 
   audioBtn.style.background =
+    "#003cb3";
+
+  audioLabel.textContent =
+    "Sound ON";
+
+  audioLabel.style.color =
     "#003cb3";
 }
 
