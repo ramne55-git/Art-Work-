@@ -2,80 +2,59 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Yu-ki Snowflake</title>
+<title>Snowflake</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
-
-<script>
-AFRAME.registerComponent('morph', {
-  init: function () {
-
-    this.state = 0;
-
-    this.el.addEventListener('click', () => {
-
-      this.state++;
-
-      const scales = [
-        '1 1 1',
-        '1.5 1.5 1.5',
-        '0.8 2 0.8',
-        '2 0.8 2'
-      ];
-
-      const colors = [
-        '#ffffff',
-        '#99ddff',
-        '#88ffff',
-        '#ccccff'
-      ];
-
-      const index =
-        this.state % scales.length;
-
-      this.el.setAttribute(
-        'scale',
-        scales[index]
-      );
-
-      this.el.setAttribute(
-        'material',
-        'color',
-        colors[index]
-      );
-    });
-  }
-});
-</script>
 </head>
 
 <body>
 
 <a-scene background="color:#001122">
 
-<a-camera position="0 0 5">
-<a-cursor></a-cursor>
-</a-camera>
+  <a-camera position="0 0 5">
+    <a-cursor></a-cursor>
+  </a-camera>
 
-<a-light type="ambient" intensity="1"></a-light>
+  <a-light type="ambient" intensity="1"></a-light>
 
-<a-box
- id="snowflake"
- morph
- position="0 1 -3"
- color="white"
- width="1"
- height="1"
- depth="0.1"
- animation="property: rotation; to: 0 360 0; loop: true; dur: 10000">
-</a-box>
-
-<a-text
- value="Tap the object"
- align="center"
- position="0 -0.5 -3">
-</a-text>
+  <a-box
+    id="flake"
+    position="0 0 -3"
+    color="white"
+    width="1"
+    height="1"
+    depth="0.2"
+    animation="property: rotation; to: 0 360 0; loop: true; dur: 6000">
+  </a-box>
 
 </a-scene>
 
+<script>
+const flake = document.querySelector('#flake');
+
+let n = 0;
+
+flake.addEventListener('click', function () {
+
+  n++;
+
+  if (n % 3 === 0) {
+    flake.setAttribute('scale', '2 2 2');
+    flake.setAttribute('color', '#88ccff');
+  }
+
+  if (n % 3 === 1) {
+    flake.setAttribute('scale', '1 1 1');
+    flake.setAttribute('color', '#ffffff');
+  }
+
+  if (n % 3 === 2) {
+    flake.setAttribute('scale', '0.5 0.5 0.5');
+    flake.setAttribute('color', '#ffccff');
+  }
+
+});
+</script>
+
 </body>
 </html>
+
