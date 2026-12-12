@@ -1,182 +1,117 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Sound Stars</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/addons/p5.sound.min.js"></script>
 
 <style>
 html,body{
-    margin:0;
-    padding:0;
-    overflow:hidden;
-    background:white;
-}
-
-canvas{
-    display:block;
+margin:0;
+overflow:hidden;
+background:#fff;
 }
 </style>
 </head>
-
 <body>
 
 <script>
 
 let mic;
-let vol = 0;
-
-let stars = [];
+let vol=0;
+let stars=[];
 
 function setup(){
 
-    createCanvas(windowWidth,windowHeight);
+createCanvas(windowWidth,windowHeight);
+colorMode(HSB,360,100,100,255);
 
-    angleMode(RADIANS);
+mic=new p5.AudioIn();
 
-    colorMode(HSB,360,100,100,255);
-
-    mic = new p5.AudioIn();
-
-    for(let i=0;i<30;i++){
-
-        stars.push({
-            x:random(width),
-            y:random(height),
-            size:random(15,60),
-            speed:random(-0.01,0.01),
-            rot:random(TWO_PI)
-        });
-
-    }
+for(let i=0;i<30;i++){
+stars.push({
+x:random(width),
+y:random(height),
+s:random(8,25),
+r:random(PI*2)
+});
+}
 }
 
 function draw(){
 
-    background(0,0,100);
+background(255);
 
-    let targetVol = 0;
+vol=lerp(vol,mic.getLevel(),0.08);
 
-    if(mic){
-        targetVol = mic.getLevel();
-    }
+for(let s of stars){
 
-    vol = lerp(vol,targetVol,0.08);
+push();
+translate(s.x,s.y);
+rotate(s.r);
 
-    for(let s of stars){
+let m=1+vol*12;
 
-        let scaleFactor =
-            map(vol,0,0.2,1,2.2);
+fill(0);
+noStroke();
 
-        let strokeW =
-            map(vol,0,0.2,0.5,3);
+star(0,0,s.s*0.4*m,s.s*m);
 
-        let hue =
-            map(vol,0,0.2,195,205);
-
-        let sat =
-            map(vol,0,0.2,25,55);
-
-        let bri =
-            map(vol,0,0.2,95,100);
-
-        let alpha =
-            map(vol,0,0.2,130,255);
-
-        push();
-
-        translate(s.x,s.y);
-
-        rotate(
-            s.rot +
-            frameCount*s.speed
-        );
-
-        fill(
-            hue,
-            sat,
-            bri,
-            45
-        );
-
-        stroke(
-            hue,
-            sat,
-            bri,
-            alpha
-        );
-
-        strokeWeight(strokeW);
-
-        drawStar(
-            s.size*0.45*scaleFactor,
-            s.size*scaleFactor,
-            5
-        );
-
-        pop();
-    }
-
-    fill(180,60,100);
-    noStroke();
-    textSize(14);
-    text(
-      "tap once and allow microphone",
-      15,
-      25
-    );
+pop();
 }
 
-function drawStar(innerR,outerR,points){
+let big=100+vol*1200;
 
-    beginShape();
+let hue=map(vol,0,0.2,210,130);
 
-    for(let i=0;i<points*2;i++){
+push();
 
-        let angle =
-            PI*i/points;
+translate(width/2,height/2);
 
-        let r =
-            i%2===0
-            ? outerR
-            : innerR;
+for(let r=big;r>0;r-=4){
 
-        vertex(
-            cos(angle)*r,
-            sin(angle)*r
-        );
-    }
+fill(hue,70,100,map(r,big,0,20,220));
+noStroke();
 
-    endShape(CLOSE);
+star(0,0,r*0.4,r);
+}
+
+pop();
+}
+
+function star(x,y,r1,r2){
+
+beginShape();
+
+for(let a=0;a<TWO_PI;a+=PI/5){
+
+vertex(x+cos(a)*r2,y+sin(a)*r2);
+vertex(x+cos(a+PI/10)*r1,y+sin(a+PI/10)*r1);
+
+}
+
+endShape(CLOSE);
 }
 
 function startAudio(){
-
-    userStartAudio();
-
-    mic.start();
+userStartAudio();
+mic.start();
 }
 
 function touchStarted(){
-    startAudio();
+startAudio();
 }
 
 function mousePressed(){
-    startAudio();
+startAudio();
 }
 
 function windowResized(){
-
-    resizeCanvas(
-        windowWidth,
-        windowHeight
-    );
-
+resizeCanvas(windowWidth,windowHeight);
 }
+
 </script>
 
 </body>
