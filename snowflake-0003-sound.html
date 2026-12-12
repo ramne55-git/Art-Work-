@@ -64,4 +64,92 @@ function draw() {
 
   let sat = map(vol, 0, 0.2, 10, 55);
 
-  let bri
+  let bri = map(vol, 0, 0.2, 96, 100);
+
+  push();
+
+  translate(width / 2, height / 2);
+
+  rotate(frameCount * 0.05);
+
+  stroke(
+    hue,
+    sat,
+    bri,
+    alpha
+  );
+
+  strokeWeight(weight);
+
+  noFill();
+
+  for (let i = 0; i < branches; i++) {
+
+    push();
+
+    rotate((360 / branches) * i);
+
+    drawBranch(radius);
+
+    pop();
+  }
+
+  pop();
+}
+
+function drawBranch(len) {
+
+  line(0, 0, len, 0);
+
+  let step = len / 6;
+
+  for (let i = step; i < len; i += step) {
+
+    let side = len * 0.06;
+
+    line(i, 0, i - side, -side);
+
+    line(i, 0, i - side, side);
+
+    // 小枝
+    line(
+      i - side * 0.6,
+      -side * 0.6,
+      i - side * 1.1,
+      -side * 1.1
+    );
+
+    line(
+      i - side * 0.6,
+      side * 0.6,
+      i - side * 1.1,
+      side * 1.1
+    );
+  }
+}
+
+function startAudio() {
+
+  userStartAudio();
+
+  if (!mic.enabled) {
+    mic.start();
+  }
+}
+
+function touchStarted() {
+  startAudio();
+}
+
+function mousePressed() {
+  startAudio();
+}
+
+function windowResized() {
+  resizeCanvas(windowWidth, windowHeight);
+}
+
+</script>
+
+</body>
+</html>
