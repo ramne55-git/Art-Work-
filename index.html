@@ -1,51 +1,5 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title>Yu-ki (Snowflake)</title>
-  <script src="https://aframe.io/releases/1.7.1/aframe.min.js"></script>
-</head>
-<body>
-<a-scene background="color: #EAF6FF">
-
-  <a-camera position="0 1.6 4"></a-camera>
-
-  <a-light type="ambient" intensity="1"></a-light>
-  <a-light type="directional" position="2 4 2"></a-light>
-
-  <a-entity
-    position="0 1.5 -3"
-    animation="property: rotation; to: 0 360 0; loop: true; dur: 12000">
-
-    <a-cylinder
-      radius="0.03"
-      height="2"
-      color="#A8D8FF">
-    </a-cylinder>
-
-    <a-cylinder
-      radius="0.03"
-      height="2"
-      rotation="0 0 60"
-      color="#A8D8FF">
-    </a-cylinder>
-
-    <a-cylinder
-      radius="0.03"
-      height="2"
-      rotation="0 0 120"
-      color="#A8D8FF">
-    </a-cylinder>
-
-  </a-entity>
-
-  <a-text
-    value="Yu-ki (Snowflake)"
-    align="center"
-    color="#003366"
-    position="0 0.2 -3">
-  </a-text>
-
-</a-scene>
-</body>
-</html>
+<svg viewBox="-100 -100 200 200">
+  <line x1="0" y1="-80" x2="0" y2="80" stroke="white" />
+  <line x1="-69" y1="-40" x2="69" y2="40" stroke="white" />
+  <line x1="-69" y1="40" x2="69" y2="-40" stroke="white" />
+</svg>
