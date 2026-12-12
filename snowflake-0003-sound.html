@@ -1,127 +1,69 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>Sound Snowflake</title>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/addons/p5.sound.min.js"></script>
-
-  <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      overflow: hidden;
-      background: black;
-    }
-
-    canvas {
-      display: block;
-    }
-
-    #startButton {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      padding: 16px 32px;
-      font-size: 20px;
-      border: none;
-      border-radius: 8px;
-      background: white;
-      cursor: pointer;
-    }
-  </style>
-</head>
-<body>
-
-<button id="startButton">
-Start Audio
-</button>
-
-<script>
-
 let mic;
-let started = false;
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
   angleMode(DEGREES);
+
+  mic = new p5.AudioIn();
+  mic.start();
+
+  background(0);
 }
 
 function draw() {
 
   background(0, 20);
 
-  if (!started) return;
-
   let vol = mic.getLevel();
 
-  let branches = floor(map(vol, 0, 0.2, 6, 24));
-  let radius = map(vol, 0, 0.2, 50, 350);
+  // 音量に応じて変化
+  let radius = map(vol, 0, 0.2, 50, 300);
+  let branches = int(map(vol, 0, 0.2, 6, 24));
 
-  let r = map(vol, 0, 0.2, 100, 255);
-  let g = map(vol, 0, 0.2, 150, 255);
-  let b = 255;
+  // 透明度
+  let alpha = map(vol, 0, 0.2, 80, 255);
 
-  translate(width/2, height/2);
+  // 線の太さ
+  let weight = map(vol, 0, 0.2, 0.2, 3);
 
-  stroke(r, g, b);
-  strokeWeight(2);
+  translate(width / 2, height / 2);
+
+  stroke(255, alpha);
+  strokeWeight(weight);
   noFill();
 
-  for(let i = 0; i < branches; i++) {
+  for (let i = 0; i < branches; i++) {
+
+    let angle = (360 / branches) * i;
 
     push();
+    rotate(angle);
 
-    rotate(i * 360 / branches);
-
-    branch(radius);
+    drawBranch(radius, weight);
 
     pop();
-
   }
 }
 
-function branch(len) {
+function drawBranch(len, weight) {
 
   line(0, 0, len, 0);
 
-  for(let i = 30; i < len; i += len/6) {
+  let step = len / 6;
 
-    line(i, 0, i-20, -20);
+  for (let i = step; i < len; i += step) {
 
-    line(i, 0, i-20, 20);
+    let side = len * 0.06;
 
+    line(i, 0, i - side, -side);
+    line(i, 0, i - side, side);
   }
+}
 
+function touchStarted() {
+  userStartAudio();
 }
 
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
 }
-
-document
-.getElementById('startButton')
-.addEventListener('click', async () => {
-
-  await userStartAudio();
-
-  mic = new p5.AudioIn();
-
-  mic.start();
-
-  started = true;
-
-  document
-  .getElementById('startButton')
-  .style.display = 'none';
-
-});
-
-</script>
-
-</body>
-</html>
