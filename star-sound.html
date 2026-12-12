@@ -10,13 +10,12 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/addons/p5.sound.min.js"></script>
 
 <style>
-html, body{
+html,body{
   margin:0;
   padding:0;
   overflow:hidden;
   background:white;
 }
-
 canvas{
   display:block;
 }
@@ -34,11 +33,11 @@ let audioStarted = false;
 
 function setup(){
 
-  createCanvas(windowWidth, windowHeight);
+  createCanvas(windowWidth,windowHeight);
 
   mic = new p5.AudioIn();
 
-  for(let i=0; i<30; i++){
+  for(let i=0;i<30;i++){
 
     stars.push({
       x: random(width),
@@ -56,16 +55,26 @@ function draw(){
   background(255);
 
   if(audioStarted){
-    vol = lerp(vol, mic.getLevel(), 0.08);
+
+    vol = lerp(
+      vol,
+      mic.getLevel(),
+      0.08
+    );
+
   }
 
-  // 小さい黒い星
+  // 小さな黒い星
   for(let s of stars){
 
     push();
 
-    translate(s.x, s.y);
-    rotate(s.rot);
+    translate(s.x,s.y);
+
+    rotate(
+      s.rot +
+      frameCount * 0.002
+    );
 
     let size =
       s.size *
@@ -84,7 +93,8 @@ function draw(){
     pop();
   }
 
-  // 中央の青い発光星
+  // 中央の濃い青い発光星
+
   let big =
     120 +
     vol * 5000;
@@ -96,15 +106,17 @@ function draw(){
     height/2
   );
 
-  rotate(frameCount * 0.002);
+  rotate(
+    frameCount * 0.003
+  );
 
   for(let r = big; r > 0; r -= 8){
 
     fill(
-      80,
-      150,
-      255,
-      map(r,big,0,10,180)
+      0,      // R
+      40,     // G
+      180,    // B
+      map(r,big,0,10,230)
     );
 
     noStroke();
@@ -119,87 +131,17 @@ function draw(){
 
   pop();
 
-  // 案内表示
+  // マイク許可案内
+
   if(!audioStarted){
 
-    fill(100);
-    textAlign(CENTER, CENTER);
+    fill(80);
 
-    textSize(24);
+    textAlign(CENTER,CENTER);
+
+    textSize(22);
 
     text(
       "画面をタップして\nマイクを許可してください",
       width/2,
-      height - 120
-    );
-
-    textSize(16);
-
-    fill(150);
-
-    text(
-      "Tap the screen and allow microphone access",
-      width/2,
-      height - 50
-    );
-  }
-}
-
-function drawStar(
-  x,
-  y,
-  innerRadius,
-  outerRadius
-){
-
-  beginShape();
-
-  for(let i=0; i<10; i++){
-
-    let angle =
-      TWO_PI * i / 10 - HALF_PI;
-
-    let radius =
-      (i % 2 === 0)
-      ? outerRadius
-      : innerRadius;
-
-    vertex(
-      x + cos(angle) * radius,
-      y + sin(angle) * radius
-    );
-  }
-
-  endShape(CLOSE);
-}
-
-function startAudio(){
-
-  userStartAudio();
-
-  mic.start();
-
-  audioStarted = true;
-}
-
-function touchStarted(){
-  startAudio();
-}
-
-function mousePressed(){
-  startAudio();
-}
-
-function windowResized(){
-
-  resizeCanvas(
-    windowWidth,
-    windowHeight
-  );
-
-}
-
-</script>
-
-</body>
-</html>
+      height*
