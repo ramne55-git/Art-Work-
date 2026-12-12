@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Yu-ki (Snowflake)</title>
+
+<style>
+html,body{
+    margin:0;
+    overflow:hidden;
+    background:#FFFFFF;
+}
+
+canvas{
+    display:block;
+    touch-action:none;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="c"></canvas>
+
+<script>
+
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+function resize(){
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+
+resize();
+window.addEventListener("resize", resize);
+
+const particles = [];
+
+function createParticle(x,y){
+
+    const large = Math.random() < 0.1;
+
+    return {
+        x:x,
+        y:y,
+        vx:0,
+        vy:0,
+
+        r: large
+            ? 10 + Math.random()*12
+            : 2 + Math.random()*4,
+
+        large:large
+    };
+}
+
+for(let i=0;i<200;i++){
+
+    particles.push(
+        createParticle(
+            Math.random()*canvas.width,
+            Math.random()*canvas.height
+        )
+    );
+}
+
+let targetX = canvas.width/2;
+let targetY = canvas.height/2;
+
+function animate(){
+
+    ctx.fillStyle="#0000ff";
+    ctx.fillRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    for(let i=0;i<particles.length;i++){
+
+        const p = particles[i];
+
+        const dx = targetX - p.x;
+        const dy = targetY - p.y;
+
+        const d =
+            Math.sqrt(dx*dx + dy*dy) + 0.1;
+
+        p.vx += dx/d * 0.03;
+        p.vy += dy/d * 0.03;
+
+        if(p.large){
+            p.vx *= 0.985;
+            p.vy *= 0.985;
+        }else{
+            p.vx *= 0.95;
+            p.vy *= 0.95;
+        }
+
+        p.x += p.vx;
+        p.y += p.vy;
+
+        for(let j=i+1;j<particles.length;j++){
+
+            const q = particles[j];
+
+            const lx = q.x - p.x;
+            const ly = q.y - p.y;
+
+            const dist =
+                Math.sqrt(lx*lx + ly*ly);
+
+            if(dist < 80){
+
+                const alpha =
+                    Math.max(
+                        0,
+                        0.20 - dist/400
+                    );
+
+                ctx.strokeStyle =
+                    `rgba(0,0,0,${alpha})`;
+
+                ctx.lineWidth = 1;
+
+                ctx.beginPath();
+                ctx.moveTo(p.x,p.y);
+                ctx.lineTo(q.x,q.y);
+                ctx.stroke();
+            }
+        }
+
+        ctx.fillStyle = "#0000ff";
+
+        ctx.beginPath();
+
+        ctx.arc(
+            p.x,
+            p.y,
+            p.r,
+            0,
+            Math.PI*2
+        );
+
+        ctx.fill();
+    }
+
+    requestAnimationFrame(animate);
+}
+
+animate();
+
+function movePoint(x,y){
+    targetX = x;
+    targetY = y;
+}
+
+canvas.addEventListener("mousemove",function(e){
+
+    movePoint(
+        e.clientX,
+        e.clientY
+    );
+
+});
+
+canvas.addEventListener("touchmove",function(e){
+
+    movePoint(
+        e.touches[0].clientX,
+        e.touches[0].clientY
+    );
+
+},{passive:true});
+
+canvas.addEventListener("touchstart",function(e){
+
+    const x =
+        e.touches[0].clientX;
+
+    const y =
+        e.touches[0].clientY;
+
+    for(let i=0;i<40;i++){
+
+        const p =
+            createParticle(x,y);
+
+        p.vx =
+            (Math.random()-0.5)*10;
+
+        p.vy =
+            (Math.random()-0.5)*10;
+
+        particles.push(p);
+    }
+
+},{passive:true});
+
+</script>
+
+</body>
+</html>
