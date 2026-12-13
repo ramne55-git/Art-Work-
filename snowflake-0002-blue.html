@@ -41,7 +41,7 @@ const particles = [];
 
 function createParticle(x,y){
 
-    const large = Math.random() < 0.05;
+    const large = Math.random() < 0.1;
 
     return {
         x:x,
@@ -50,7 +50,7 @@ function createParticle(x,y){
         vy:0,
 
         r: large
-            ? 8 + Math.random()*2
+            ? 8 + Math.random()*20
             : 2 + Math.random()*2,
 
         large:large
