@@ -1,0 +1,372 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0,
+maximum-scale=1.0,user-scalable=no">
+
+<title>3D Tap Board - Physics</title>
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+html,body{
+  width:100%;
+  height:100%;
+  overflow:hidden;
+}
+
+body{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+
+  background:#ffffff;
+
+  perspective:1000px;
+
+  font-family:sans-serif;
+
+  touch-action:pan-x pan-y;
+}
+
+/* BOARD */
+
+#board{
+
+  width:200px;
+  height:200px;
+
+  background:linear-gradient(
+    135deg,
+    #ff4500,
+    #9932cc
+  );
+
+  border-radius:12px;
+
+  box-shadow:
+    0 25px 50px rgba(0,0,0,0.18);
+
+  transform-style:preserve-3d;
+
+  will-change:transform;
+
+  cursor:pointer;
+
+  touch-action:none;
+
+  user-select:none;
+
+  -webkit-user-select:none;
+
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* LABEL */
+
+#label{
+
+  color:#808080;
+
+  margin-top:50px;
+
+  font-size:14px;
+
+  letter-spacing:3px;
+
+  font-family:sans-serif;
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="board" role="button"
+     tabindex="0"
+     aria-label="Tap to launch"></div>
+
+<div id="label">TAP TO LAUNCH</div>
+
+<script>
+
+const board =
+document.getElementById("board");
+
+const label =
+document.getElementById("label");
+
+
+// ======================
+// PHYSICS SETTINGS
+// ======================
+
+const gravity = 1800;
+
+const bounce = 0.62;
+
+const friction = 0.985;
+
+const rotationFriction = 0.985;
+
+const stopSpeed = 25;
+
+
+// ======================
+// PHYSICS VARIABLES
+// ======================
+
+let y = 0;
+
+let velocityY = 0;
+
+let rotX = -15;
+
+let rotY = 15;
+
+let velocityX = 0;
+
+let velocityRotY = 0;
+
+let velocityRotX = 0;
+
+let lastTime = 0;
+
+let animationId = null;
+
+let active = false;
+
+
+// ======================
+// INITIAL DISPLAY
+// ======================
+
+function render(){
+
+  board.style.transform =
+
+  `translate3d(0,${y}px,40px)
+   rotateX(${rotX}deg)
+   rotateY(${rotY}deg)`;
+
+}
+
+render();
+
+
+// ======================
+// TAP ACTION
+// ======================
+
+function spin(){
+
+  // Upward impulse
+  velocityY = -950;
+
+  // Random rotational impulse
+  velocityRotX +=
+    (Math.random()*2-1)*1100;
+
+  velocityRotY +=
+    (Math.random()*2-1)*1100;
+
+  // Slight horizontal variation
+  velocityX +=
+    (Math.random()*2-1)*100;
+
+  label.textContent = "IN MOTION";
+
+  active = true;
+
+  if(animationId === null){
+
+    lastTime = 0;
+
+    animationId =
+      requestAnimationFrame(update);
+
+  }
+
+}
+
+
+// ======================
+// PHYSICS ENGINE
+// ======================
+
+function update(time){
+
+  if(!active){
+
+    animationId = null;
+
+    return;
+
+  }
+
+  if(lastTime === 0){
+
+    lastTime = time;
+
+  }
+
+  // Delta time
+  let dt = Math.min(
+    (time-lastTime)/1000,
+    0.032
+  );
+
+  lastTime = time;
+
+
+  // ======================
+  // GRAVITY
+  // ======================
+
+  velocityY += gravity*dt;
+
+  y += velocityY*dt;
+
+
+  // ======================
+  // FLOOR COLLISION
+  // ======================
+
+  if(y > 0){
+
+    y = 0;
+
+    velocityY =
+      -velocityY*bounce;
+
+    // Energy loss on landing
+    velocityRotX *= 0.82;
+
+    velocityRotY *= 0.82;
+
+    velocityX *= 0.7;
+
+    // Stop tiny bouncing
+    if(Math.abs(velocityY)<stopSpeed){
+
+      velocityY = 0;
+
+    }
+
+  }
+
+
+  // ======================
+  // INERTIA ROTATION
+  // ======================
+
+  rotX += velocityRotX*dt;
+
+  rotY += velocityRotY*dt;
+
+
+  // ======================
+  // FRICTION
+  // ======================
+
+  velocityRotX *=
+    Math.pow(rotationFriction,dt*60);
+
+  velocityRotY *=
+    Math.pow(rotationFriction,dt*60);
+
+  velocityX *=
+    Math.pow(friction,dt*60);
+
+
+  // ======================
+  // STOP CONDITION
+  // ======================
+
+  if(
+    y === 0 &&
+    velocityY === 0 &&
+    Math.abs(velocityRotX)<3 &&
+    Math.abs(velocityRotY)<3
+  ){
+
+    velocityRotX = 0;
+
+    velocityRotY = 0;
+
+    velocityX = 0;
+
+    active = false;
+
+    label.textContent = "TAP TO LAUNCH";
+
+    render();
+
+    animationId = null;
+
+    return;
+
+  }
+
+
+  // ======================
+  // DISPLAY
+  // ======================
+
+  render();
+
+  animationId =
+    requestAnimationFrame(update);
+
+}
+
+
+// ======================
+// TOUCH / MOUSE
+// ======================
+
+board.addEventListener(
+  "pointerdown",
+  function(event){
+
+    event.preventDefault();
+
+    spin();
+
+  }
+);
+
+
+// Keyboard support
+board.addEventListener(
+  "keydown",
+  function(event){
+
+    if(
+      event.key === "Enter" ||
+      event.key === " "
+    ){
+
+      event.preventDefault();
+
+      spin();
+
+    }
+
+  }
+);
+
+</script>
+
+</body>
+</html>
