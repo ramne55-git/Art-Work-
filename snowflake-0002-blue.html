@@ -115,18 +115,18 @@ function animate(){
             const dist =
                 Math.sqrt(lx*lx + ly*ly);
 
-            if(dist < 100){
+            if(dist < 80){
 
                 const alpha =
                     Math.max(
                         0,
-                        0.20 - dist/600
+                        0.20 - dist/200
                     );
 
                 ctx.strokeStyle =
                     `rgba(0,87,217,${alpha})`;
 
-                ctx.lineWidth = 1;
+                ctx.lineWidth = 0.5;
 
                 ctx.beginPath();
                 ctx.moveTo(p.x,p.y);
@@ -205,10 +205,10 @@ canvas.addEventListener(
                 createParticle(x,y);
 
             p.vx =
-                (Math.random()-0.5)*6;
+                (Math.random()-0.5)*4;
 
             p.vy =
-                (Math.random()-0.5)*6;
+                (Math.random()-0.5)*4;
 
             particles.push(p);
         }
