@@ -41,7 +41,7 @@ const particles = [];
 
 function createParticle(x,y){
 
-    const large = Math.random() < 0.1;
+    const large = Math.random() < 0.05;
 
     return {
         x:x,
@@ -50,8 +50,8 @@ function createParticle(x,y){
         vy:0,
 
         r: large
-            ? 10 + Math.random()*12
-            : 2 + Math.random()*4,
+            ? 8 + Math.random()*3
+            : 2 + Math.random()*2,
 
         large:large
     };
@@ -95,11 +95,11 @@ function animate(){
         p.vy += dy/d * 0.03;
 
         if(p.large){
-            p.vx *= 0.985;
-            p.vy *= 0.985;
+            p.vx *= 0.5;
+            p.vy *= 0.5;
         }else{
-            p.vx *= 0.95;
-            p.vy *= 0.95;
+            p.vx *= 0.5;
+            p.vy *= 0.5;
         }
 
         p.x += p.vx;
@@ -115,12 +115,12 @@ function animate(){
             const dist =
                 Math.sqrt(lx*lx + ly*ly);
 
-            if(dist < 80){
+            if(dist < 100){
 
                 const alpha =
                     Math.max(
                         0,
-                        0.20 - dist/400
+                        0.20 - dist/600
                     );
 
                 ctx.strokeStyle =
@@ -146,7 +146,7 @@ function animate(){
             p.y,
             p.r,
             0,
-            Math.PI*2
+            Math.PI*1
         );
 
         ctx.fill();
@@ -205,10 +205,10 @@ canvas.addEventListener(
                 createParticle(x,y);
 
             p.vx =
-                (Math.random()-0.5)*10;
+                (Math.random()-0.5)*6;
 
             p.vy =
-                (Math.random()-0.5)*10;
+                (Math.random()-0.5)*6;
 
             particles.push(p);
         }
