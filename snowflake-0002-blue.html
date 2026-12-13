@@ -50,14 +50,14 @@ function createParticle(x,y){
         vy:0,
 
         r: large
-            ? 8 + Math.random()*3
+            ? 8 + Math.random()*2
             : 2 + Math.random()*2,
 
         large:large
     };
 }
 
-for(let i=0;i<200;i++){
+for(let i=0;i<400;i++){
 
     particles.push(
         createParticle(
