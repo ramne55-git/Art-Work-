@@ -144,3 +144,80 @@ function animate(){
         ctx.arc(
             p.x,
             p.y,
+            p.r,
+            0,
+            Math.PI*2
+        );
+
+        ctx.fill();
+    }
+
+    requestAnimationFrame(
+        animate
+    );
+}
+
+animate();
+
+function movePoint(x,y){
+
+    targetX = x;
+    targetY = y;
+}
+
+canvas.addEventListener(
+    "mousemove",
+    function(e){
+
+        movePoint(
+            e.clientX,
+            e.clientY
+        );
+    }
+);
+
+canvas.addEventListener(
+    "touchmove",
+    function(e){
+
+        movePoint(
+            e.touches[0].clientX,
+            e.touches[0].clientY
+        );
+
+    },
+    {passive:true}
+);
+
+canvas.addEventListener(
+    "touchstart",
+    function(e){
+
+        const x =
+            e.touches[0].clientX;
+
+        const y =
+            e.touches[0].clientY;
+
+        for(let i=0;i<40;i++){
+
+            const p =
+                createParticle(x,y);
+
+            p.vx =
+                (Math.random()-0.5)*10;
+
+            p.vy =
+                (Math.random()-0.5)*10;
+
+            particles.push(p);
+        }
+
+    },
+    {passive:true}
+);
+
+</script>
+
+</body>
+</html>
